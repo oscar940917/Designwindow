@@ -1,0 +1,24 @@
+# Build artifacts
+Designwindow
+*.o
+moc_*.cpp
+moc_predefs.h
+ui_mainwindow.h
+
+# Qt generated files
+.qmake.stash
+Makefile
+Makefile.Debug
+Makefile.Release
+
+# IDE files
+*.pro.user
+*.pro.user.*
+
+# Debug/Release directories
+debug/
+release/
+
+# Temporary files
+*~
+*.swp
