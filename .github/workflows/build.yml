@@ -1,0 +1,99 @@
+name: Build Application
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install Qt
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y qtbase5-dev qt5-qmake qtbase5-dev-tools build-essential
+    
+    - name: Build
+      run: |
+        qmake Designwindow.pro
+        make
+    
+    - name: Check executable
+      run: |
+        ls -lah Designwindow
+        file Designwindow
+    
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: Designwindow-Linux
+        path: Designwindow
+
+  build-macos:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install Qt
+      run: |
+        brew install qt@5
+        echo "/usr/local/opt/qt@5/bin" >> $GITHUB_PATH
+    
+    - name: Build
+      run: |
+        qmake Designwindow.pro
+        make
+    
+    - name: Check executable
+      run: |
+        ls -lah Designwindow.app
+    
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: Designwindow-macOS
+        path: Designwindow.app
+
+  build-windows:
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v3
+      with:
+        version: '5.15.2'
+        host: 'windows'
+        target: 'desktop'
+        arch: 'win64_mingw81'
+        dir: '${{ github.workspace }}/qt/'
+        install-deps: 'true'
+        modules: 'qtbase qttools'
+        tools: 'tools_mingw,qt.tools.win64_mingw810'
+    
+    - name: Build
+      run: |
+        qmake Designwindow.pro
+        mingw32-make
+      shell: cmd
+    
+    - name: Check executable
+      run: |
+        dir release\Designwindow.exe
+      shell: cmd
+    
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: Designwindow-Windows
+        path: release/Designwindow.exe
