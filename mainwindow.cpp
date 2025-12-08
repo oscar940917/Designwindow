@@ -18,6 +18,7 @@ MainWindow::MainWindow(QWidget *parent)
     , currentFileName("")
     , isModified(false)
     , currentZoomFactor(1.0)
+    , originalFontSize(11)
 {
     ui->setupUi(this);
     setupTextEditor();
@@ -243,8 +244,9 @@ void MainWindow::onZoomIn()
 {
     if (currentZoomFactor < 3.0) {
         currentZoomFactor += 0.1;
-        textEdit->setFont(QFont(textEdit->font().family(), 
-            textEdit->font().pointSize() * currentZoomFactor));
+        QFont font = textEdit->font();
+        font.setPointSize(qRound(originalFontSize * currentZoomFactor));
+        textEdit->setFont(font);
         ui->statusBar->showMessage(tr("縮放: %1%").arg(int(currentZoomFactor * 100)), 2000);
     }
 }
@@ -253,8 +255,9 @@ void MainWindow::onZoomOut()
 {
     if (currentZoomFactor > 0.5) {
         currentZoomFactor -= 0.1;
-        textEdit->setFont(QFont(textEdit->font().family(), 
-            textEdit->font().pointSize() * currentZoomFactor));
+        QFont font = textEdit->font();
+        font.setPointSize(qRound(originalFontSize * currentZoomFactor));
+        textEdit->setFont(font);
         ui->statusBar->showMessage(tr("縮放: %1%").arg(int(currentZoomFactor * 100)), 2000);
     }
 }
@@ -263,7 +266,7 @@ void MainWindow::onResetZoom()
 {
     currentZoomFactor = 1.0;
     QFont font = textEdit->font();
-    font.setPointSize(11);
+    font.setPointSize(originalFontSize);
     textEdit->setFont(font);
     ui->statusBar->showMessage(tr("縮放: 100%"), 2000);
 }
@@ -286,6 +289,8 @@ void MainWindow::onFont()
     QFont font = QFontDialog::getFont(&ok, textEdit->font(), this, tr("選擇字型"));
     if (ok) {
         textEdit->setFont(font);
+        originalFontSize = font.pointSize();
+        currentZoomFactor = 1.0;
         ui->statusBar->showMessage(tr("已變更字型"), 2000);
     }
 }

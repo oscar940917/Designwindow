@@ -64,6 +64,7 @@ private:
     QString currentFileName;
     bool isModified;
     qreal currentZoomFactor;
+    int originalFontSize;
     
     void setupTextEditor();
     void connectActions();
